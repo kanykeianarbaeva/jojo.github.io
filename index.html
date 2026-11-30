@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="JoJo: a cozy to-do list where a little chick hatches as you finish your daily tasks.">
+    <title>JoJo: your motivation</title>
+    <meta name="theme-color" content="#FFD8B5">
+
+    <!-- Тема выбирается до отрисовки страницы, чтобы не было «мигания» светлой темы.
+         Сначала берём сохранённый выбор, а при первом визите — тему системы -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('jojo-theme');
+                var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            } catch (e) { /* остаётся светлая тема из разметки */ }
+        })();
+    </script>
+
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <link rel="stylesheet" href="style/style.css">
+
+    <!-- Шрифты: Patrick Hand / Patrick Hand SC — заголовки, Mandali — текст задач,
+         Shantell Sans — название в шапке, Nunito — запасной шрифт для русского текста -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Mandali&family=Nunito:wght@400;600&family=Patrick+Hand&family=Patrick+Hand+SC&family=Shantell+Sans:wght@400&display=swap"
+        rel="stylesheet">
+
+    <script src="js/main.js" defer></script>
+</head>
+
+<body>
+
+    <!-- ===== Шапка ===== -->
+    <header class="header">
+
+        <div class="logo">
+            <img class="logo__img" src="images/logo.webp" alt="JoJo, a little chick in an eggshell" width="150"
+                height="150">
+            <h1 class="logo__name">ЖөЖө</h1>
+        </div>
+
+        <div class="theme-switch" role="group" aria-label="Color theme">
+            <button type="button" class="theme-btn theme-btn--light" id="theme-light" aria-label="Light theme"
+                aria-pressed="true">
+                <svg width="66" height="67" viewBox="0 0 66 67" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <circle cx="32.5186" cy="33.5" r="12.5" fill="#F6B092" />
+                    <path d="M33.0186 15.5V8V0" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M33.0186 66.5V59V51" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M47.0186 21.3888L51.742 15.8781L56.7804 10" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M10.0186 10L14.742 15.5107L19.7804 21.3888" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M44.0186 48L48.755 53.4996L53.8072 59.3658" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M10.0186 59.3658L14.755 53.8662L19.8072 48" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M50.0186 34.2777L57.2754 34.1433L65.016 34" stroke-width="2" stroke="#FFD8B5" />
+                    <path d="M0.0185547 34.2777L7.27538 34.1433L15.016 34" stroke-width="2" stroke="#FFD8B5" />
+                </svg>
+            </button>
+            <button type="button" class="theme-btn theme-btn--dark" id="theme-dark" aria-label="Dark theme"
+                aria-pressed="false">
+                <svg width="29" height="31" viewBox="0 0 29 31" fill="none" xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true">
+                    <circle cx="13.5" cy="14.5" r="12.5" fill="#FFF7F0" />
+                    <circle cx="11" cy="11" r="6" fill="#B7C6D9" />
+                    <circle cx="20" cy="17" r="3" fill="#B7C6D9" />
+                    <circle cx="14" cy="20" r="2" fill="#B7C6D9" />
+                    <circle opacity="0.64" cx="10" cy="10" r="2" fill="#6B7A8F" />
+                    <circle opacity="0.64" cx="12" cy="13" r="1" fill="#6B7A8F" />
+                    <circle opacity="0.64" cx="21" cy="16" r="1" fill="#6B7A8F" />
+                    <circle opacity="0.9" cx="26" cy="1" r="1" fill="#FFF7F0" />
+                    <circle opacity="0.9" cx="28" cy="4" r="1" fill="#FFF7F0" />
+                    <circle opacity="0.9" cx="1" cy="27" r="1" fill="#FFF7F0" />
+                    <circle opacity="0.9" cx="3" cy="30" r="1" fill="#FFF7F0" />
+                </svg>
+            </button>
+        </div>
+
+    </header>
+
+    <!-- ===== Основная часть: яйцо | задачи | заметки ===== -->
+    <main class="board">
+
+        <!-- Слоган и яйцо. На компьютере слоган стоит по центру над блоками, а яйцо — первой колонкой.
+             На телефоне это закреплённая полоса: слоган слева, яйцо справа, они всегда на виду -->
+        <div class="intro">
+            <p class="slogan">your daily to-do list</p>
+
+            <!-- Яйцо JoJo. Картинку (egg-0 ... egg-3) меняет скрипт -->
+            <section class="egg-card" aria-label="JoJo's egg">
+                <img class="egg-card__img" id="egg-img" src="images/egg-0.webp" alt="A whole egg" width="373"
+                    height="680">
+            </section>
+        </div>
+
+        <!-- Задачи -->
+        <section class="panel tasks" aria-labelledby="tasks-title">
+            <h2 class="panel__title" id="tasks-title">TO-DO:</h2>
+
+            <!-- Сюда скрипт добавляет задачи (по шаблону #task-template) -->
+            <ul class="task-list" id="task-list"></ul>
+
+            <!-- Подсказка, пока задач меньше 4 -->
+            <p class="hint" id="task-hint" aria-live="polite">Add 4 tasks to wake JoJo up</p>
+
+            <!-- Поле добавления: сначала кнопка «Create new task...», по клику — поле ввода и кнопка отправки -->
+            <form class="adder" id="task-form" autocomplete="off">
+                <button type="button" class="adder__open" id="task-open">Create new task...</button>
+                <div class="adder__fields" id="task-fields" hidden>
+                    <input class="adder__input" id="task-input" type="text" maxlength="80" aria-label="New task">
+                    <button type="submit" class="adder__send" aria-label="Add task">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="M13 6l6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Заметки -->
+        <section class="panel notes" aria-labelledby="notes-title">
+            <h2 class="panel__title" id="notes-title">NOTES:</h2>
+
+            <!-- Сюда скрипт добавляет заметки (по шаблону #note-template) -->
+            <ul class="note-list" id="note-list"></ul>
+
+            <!-- Поле добавления: сначала круглая кнопка «+», по клику — поле ввода и кнопка отправки -->
+            <form class="adder adder--note" id="note-form" autocomplete="off">
+                <button type="button" class="adder__open adder__open--plus" id="note-open" aria-label="Add a note">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 5v14" />
+                        <path d="M5 12h14" />
+                    </svg>
+                </button>
+                <div class="adder__fields" id="note-fields" hidden>
+                    <input class="adder__input" id="note-input" type="text" maxlength="120" aria-label="New note">
+                    <button type="submit" class="adder__send" aria-label="Add note">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M5 12h14" />
+                            <path d="M13 6l6 6-6 6" />
+                        </svg>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <noscript>JoJo needs JavaScript to hatch. Please turn it on.</noscript>
+
+    <!-- ===== Финальная анимация: две картинки сменяют друг друга ===== -->
+    <!-- Нужная пара (light/dark) показывается по теме, alt = текст на картинке -->
+    <div class="finale" id="finale" role="status" hidden>
+        <img class="finale__img finale__img--light" data-frame="1" src="images/final-light-1.webp" alt="Good work!">
+        <img class="finale__img finale__img--light" data-frame="2" src="images/final-light-2.webp"
+            alt="I am so proud of you!">
+        <img class="finale__img finale__img--dark" data-frame="1" src="images/final-dark-1.webp" alt="Good work!">
+        <img class="finale__img finale__img--dark" data-frame="2" src="images/final-dark-2.webp"
+            alt="I am so proud of you!">
+    </div>
+
+    <!-- ===== Окно «New round?» (показывается, если страницу обновили, когда все задачи выполнены) ===== -->
+    <dialog class="round-dialog" id="round-dialog" aria-labelledby="round-title">
+        <h2 class="round-dialog__title" id="round-title">New round?</h2>
+        <div class="round-dialog__actions">
+            <button type="button" class="round-dialog__btn round-dialog__btn--yes" id="round-yes">Yes</button>
+            <button type="button" class="round-dialog__btn round-dialog__btn--no" id="round-no">No, add a new
+                task</button>
+        </div>
+    </dialog>
+
+    <!-- ===== Шаблоны: из них скрипт создаёт элементы списков (на экране не видны) ===== -->
+    <template id="task-template">
+        <li class="task">
+            <span class="task__dot" aria-hidden="true"></span>
+            <button type="button" class="task__text"><span class="task__label"></span></button>
+            <button type="button" class="task__delete" aria-label="Delete task">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M6 6l1 14h10l1-14" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                </svg>
+            </button>
+        </li>
+    </template>
+
+    <template id="note-template">
+        <li class="note">
+            <span class="note__text"></span>
+            <button type="button" class="note__delete" aria-label="Delete note">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 6h18" />
+                    <path d="M8 6V4h8v2" />
+                    <path d="M6 6l1 14h10l1-14" />
+                    <path d="M10 11v6" />
+                    <path d="M14 11v6" />
+                </svg>
+            </button>
+        </li>
+    </template>
+
+</body>
+
+</html>

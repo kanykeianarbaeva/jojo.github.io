@@ -1,0 +1,1305 @@
+/* =========================================================
+   JoJo: your motivation — стили
+   Оглавление:
+   1. Переменные (цвета, шрифты, светлая и тёмная темы)
+   2. Базовые стили
+   3. Шапка
+   4. Основная часть: яйцо, панели
+   5. Список задач
+   6. Список заметок
+   7. Поля добавления (задачи и заметки)
+   8. Финальная анимация
+   9. Окно «New round?»
+   10. Адаптив (широкие мониторы, ноутбуки, планшеты, телефоны)
+   11. Уменьшение анимаций (prefers-reduced-motion)
+   ========================================================= */
+
+
+/* ===== 1. Переменные ===== */
+:root {
+    /* Палитра из макета */
+    --beige: #FFF7F0;
+    --peach: #FFD8B5;
+    --dark-peach: #F6B092;
+    --pink: #E58DA3;
+    --blue: #B7C6D9;
+    --gray: #6B7A8F;
+
+    /* Шрифты. Запасной Nunito подхватывает русские буквы,
+       которых нет у Patrick Hand, Mandali и (возможно) Shantell Sans */
+    --font-heading: "Patrick Hand SC", "Nunito", sans-serif;
+    --font-text: "Mandali", "Nunito", sans-serif;
+    --font-logo: "Shantell Sans", "Nunito", cursive;
+
+    /* Размеры из макета */
+    --radius-panel: 25px;
+    --radius-field: 15px;
+    --panel-height: 680px;
+    --page-gap: clamp(24px, 5.2vw, 100px);
+}
+
+/* Светлая тема (по умолчанию) */
+:root,
+:root[data-theme="light"] {
+    --page-bg: var(--beige);
+    --header-bg: var(--peach);
+    --brand: var(--pink);
+    --panel-bg: var(--peach);
+    --heading: var(--blue);
+    --task-text: var(--pink);
+    --marker: var(--dark-peach);
+    --strike: var(--blue);
+    --pill-bg: var(--dark-peach);
+    --field-bg: var(--peach);
+    --field-text: var(--blue);
+    --typed-text: var(--gray);
+    --send-bg: var(--peach);
+    --send-icon: var(--blue);
+    --plus-bg: var(--dark-peach);
+    --plus-icon: var(--beige);
+    --hint: var(--pink);
+    --delete: var(--pink);
+    --divider: rgb(246 176 146 / 0.5);
+    --ring: var(--dark-peach);
+    --focus: var(--pink);
+    --finale-bg: var(--peach);
+    --dialog-bg: var(--beige);
+    --dialog-title: var(--pink);
+    --backdrop: rgb(107 122 143 / 0.45);
+    color-scheme: light; /* системные элементы (полосы прокрутки и т. п.) тоже светлые */
+}
+
+/* Тёмная тема */
+:root[data-theme="dark"] {
+    --page-bg: var(--gray);
+    --header-bg: var(--blue);
+    --brand: var(--peach);
+    --panel-bg: var(--blue);
+    --heading: var(--pink);
+    --task-text: var(--peach);
+    --marker: var(--gray);
+    --strike: var(--gray);
+    --pill-bg: var(--gray);
+    --field-bg: var(--blue);
+    --field-text: var(--gray);
+    --typed-text: var(--gray);
+    --send-bg: var(--blue);
+    --send-icon: var(--gray);
+    --plus-bg: var(--gray);
+    --plus-icon: var(--beige);
+    --hint: var(--gray);
+    --delete: var(--gray);
+    --divider: rgb(107 122 143 / 0.35);
+    --ring: var(--peach);
+    --focus: var(--beige);
+    --finale-bg: var(--gray);
+    --dialog-bg: var(--blue);
+    --dialog-title: var(--pink);
+    --backdrop: rgb(40 48 60 / 0.55);
+    color-scheme: dark;
+}
+
+
+/* ===== 2. Базовые стили ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Атрибут hidden должен всегда прятать элемент, даже если у него есть свой display */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--page-bg);
+    font-family: var(--font-text);
+    transition: background-color 0.3s ease;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+}
+
+
+/* ===== 3. Шапка ===== */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 200px;
+    padding: 0 50px;
+    background-color: var(--header-bg);
+    transition: background-color 0.3s ease;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.logo__img {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #fff;
+}
+
+.logo__name {
+    font-family: var(--font-logo);
+    font-size: 40px;
+    font-weight: 400;
+    letter-spacing: 0.015em;
+    color: var(--brand);
+}
+
+.theme-switch {
+    display: flex;
+    gap: 20px;
+}
+
+.theme-btn {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border: 2px solid transparent;
+    border-radius: 15%;
+    transition: border-color 0.2s ease;
+}
+
+.theme-btn--light {
+    background-color: var(--beige);
+}
+
+.theme-btn--dark {
+    background-color: var(--gray);
+}
+
+.theme-btn--light:hover {
+    border-color: var(--dark-peach);
+}
+
+.theme-btn--dark:hover {
+    border-color: var(--blue);
+}
+
+/* В тёмной теме шапка голубая, поэтому рамка при наведении персиковая */
+:root[data-theme="dark"] .theme-btn--dark:hover {
+    border-color: var(--peach);
+}
+
+/* Выбранная тема подсвечивается рамкой */
+.theme-btn[aria-pressed="true"] {
+    border-color: var(--ring);
+}
+
+
+/* ===== 4. Основная часть ===== */
+.board {
+    display: grid;
+    grid-template-columns: 373px minmax(0, 1fr) 300px;
+    column-gap: var(--page-gap);
+    row-gap: 30px;
+    padding: 40px var(--page-gap) 60px;
+}
+
+/* Обёртка слогана и яйца: на компьютере «растворяется», и они становятся частью сетки */
+.intro {
+    display: contents;
+}
+
+/* Слоган по центру страницы над всеми блоками */
+.slogan {
+    grid-column: 1 / -1;
+    font-family: var(--font-heading);
+    font-size: 56px;
+    line-height: 60px;
+    font-weight: 400;
+    letter-spacing: 0.015em;
+    text-align: center;
+    color: var(--brand);
+}
+
+/* Карточка с яйцом */
+.egg-card {
+    height: var(--panel-height);
+    border-radius: var(--radius-panel);
+    background-color: #fff;
+    overflow: hidden;
+    position: relative;
+    transform-origin: 50% 100%; /* яйцо качается, как на подставке */
+}
+
+.egg-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Старая картинка поверх новой плавно исчезает (её добавляет скрипт при смене яйца) */
+.egg-card__img--old {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: egg-fade-out 0.5s ease forwards;
+}
+
+/* Яйцо живо дрожит, когда появляется новая трещина (как будто стучат изнутри),
+   а когда вылупляется JoJo — трясётся, приседает и подпрыгивает */
+.egg-card.is-wobble {
+    animation: egg-wobble 0.7s ease-in-out;
+}
+
+.egg-card.is-hatch {
+    animation: egg-hatch 1.25s ease-in-out;
+}
+
+@keyframes egg-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes egg-wobble {
+
+    0%,
+    100% {
+        transform: none;
+    }
+
+    10% {
+        transform: rotate(-4.5deg) translateY(-6px);
+    }
+
+    22% {
+        transform: rotate(4.5deg) translateY(-3px);
+    }
+
+    34% {
+        transform: rotate(-4deg) translateY(-5px);
+    }
+
+    46% {
+        transform: rotate(4deg) translateY(-2px);
+    }
+
+    60% {
+        transform: rotate(-2.5deg);
+    }
+
+    74% {
+        transform: rotate(2deg);
+    }
+
+    88% {
+        transform: rotate(-1deg);
+    }
+}
+
+@keyframes egg-hatch {
+
+    0%,
+    100% {
+        transform: none;
+    }
+
+    8% {
+        transform: rotate(-5deg);
+    }
+
+    16% {
+        transform: rotate(5deg);
+    }
+
+    24% {
+        transform: rotate(-5deg);
+    }
+
+    32% {
+        transform: rotate(4deg);
+    }
+
+    42% {
+        /* приседает перед прыжком */
+        transform: scale(1.05, 0.93);
+    }
+
+    56% {
+        /* прыжок */
+        transform: translateY(calc(var(--hop, 45px) * -1)) scale(0.97, 1.06);
+    }
+
+    70% {
+        /* приземление */
+        transform: translateY(0) scale(1.04, 0.95);
+    }
+
+    82% {
+        transform: translateY(calc(var(--hop, 45px) * -0.35)) scale(0.99, 1.02);
+    }
+
+    92% {
+        transform: translateY(0) scale(1.01, 0.99);
+    }
+}
+
+/* Общий вид панелей «задачи» и «заметки» */
+.panel {
+    display: flex;
+    flex-direction: column;
+    height: var(--panel-height);
+    padding: 20px 0 50px;
+    border-radius: var(--radius-panel);
+    background-color: var(--panel-bg);
+    transition: background-color 0.3s ease;
+}
+
+.panel__title {
+    font-family: var(--font-heading);
+    font-size: 50px;
+    font-weight: 400;
+    line-height: 60px;
+    letter-spacing: 0.015em;
+    text-align: center;
+    color: var(--heading);
+}
+
+
+/* ===== 5. Список задач ===== */
+.task-list,
+.note-list {
+    flex: 1;
+    min-height: 0;
+    margin-top: 15px;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pill-bg) transparent;
+}
+
+.task-list {
+    padding: 0 40px;
+    margin-bottom: 18px;
+}
+
+.task {
+    display: flex;
+    align-items: flex-start;
+    gap: 50px;
+    min-height: 70px;
+    padding: 14px 0;
+}
+
+/* Кружок — просто маркер списка */
+.task__dot {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    margin-top: 6px; /* кружок стоит напротив первой строки текста */
+    border-radius: 50%;
+    background-color: var(--marker);
+    transition: opacity 0.3s ease;
+}
+
+.task__text {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-size: 32px;
+    line-height: 1.3;
+    letter-spacing: 0.025em;
+    color: var(--task-text);
+    overflow-wrap: anywhere;
+}
+
+/* Голубая линия «рисуется» слева направо.
+   Она нарисована фоном на тексте (span), поэтому работает и на нескольких строках */
+.task__label {
+    background-image: linear-gradient(var(--strike), var(--strike));
+    background-repeat: no-repeat;
+    background-position: left 55%;
+    background-size: 0% 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    transition: background-size 0.45s ease, opacity 0.3s ease;
+}
+
+.task.is-done .task__label {
+    background-size: 100% 3px;
+    opacity: 0.7;
+}
+
+.task.is-done .task__dot {
+    opacity: 0.5;
+}
+
+/* Корзина: в конце строки, появляется при наведении или фокусе.
+   На сенсорных экранах видна всегда */
+.task__delete,
+.note__delete {
+    flex: none;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    margin: -8px 0; /* большая область нажатия не раздувает строку */
+    padding: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    color: var(--delete);
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Размер значка корзины (в макете он был мельче, увеличено для удобства) */
+.task__delete svg {
+    width: 38px;
+    height: 38px;
+}
+
+.note__delete svg {
+    width: 26px;
+    height: 26px;
+}
+
+.task:hover .task__delete,
+.task:focus-within .task__delete,
+.note:hover .note__delete,
+.note:focus-within .note__delete {
+    opacity: 1;
+}
+
+.task__delete:hover,
+.note__delete:hover {
+    transform: scale(1.15);
+}
+
+@media (hover: none) {
+
+    .task__delete,
+    .note__delete {
+        opacity: 1;
+    }
+}
+
+/* Новая задача или заметка мягко появляется (класс is-new ставит скрипт) */
+.task.is-new,
+.note.is-new {
+    animation: item-in 0.4s ease;
+}
+
+@keyframes item-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Подсказка «Add 4 tasks to wake JoJo up» */
+.hint {
+    margin: -6px 40px 18px;
+    font-size: 22px;
+    letter-spacing: 0.025em;
+    text-align: center;
+    color: var(--hint);
+    opacity: 0.85;
+}
+
+
+/* ===== 6. Список заметок ===== */
+.note-list {
+    padding: 0 24px;
+}
+
+.note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 2px solid var(--divider);
+}
+
+.note__text {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font-size: 20px;
+    line-height: 1.4;
+    letter-spacing: 0.025em;
+    color: var(--task-text);
+    overflow-wrap: anywhere;
+}
+
+
+/* ===== 7. Поля добавления ===== */
+/* Общая «таблетка»: 500×100 у задач, 200×100 у заметок */
+.adder {
+    display: flex;
+    align-items: center;
+    width: 500px;
+    max-width: calc(100% - 40px);
+    height: 100px;
+    margin: 0 auto;
+    padding: 0 30px 0 20px;
+    border-radius: var(--radius-panel);
+    background-color: var(--pill-bg);
+    transition: background-color 0.3s ease;
+}
+
+/* Кнопка «Create new task...» и поле ввода выглядят одинаково: 300×60 */
+.adder__open,
+.adder__input {
+    width: 300px;
+    max-width: 100%;
+    height: 60px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: var(--radius-field);
+    background-color: var(--field-bg);
+    font-family: var(--font-heading);
+    font-size: 30px;
+    letter-spacing: 0.015em;
+    text-align: left;
+    color: var(--field-text);
+    transition: background-color 0.3s ease, filter 0.2s ease;
+}
+
+.adder__open:hover {
+    filter: brightness(1.04);
+}
+
+.adder__input {
+    font-family: var(--font-text);
+    font-size: 28px;
+    letter-spacing: 0.025em;
+    color: var(--typed-text);
+    caret-color: var(--pink);
+}
+
+/* Открытое состояние: поле ввода и кнопка отправки */
+.adder__fields {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+}
+
+/* Поле ввода 300px, но сужается, если «таблетка» стала уже */
+.adder__fields .adder__input {
+    flex: 0 1 300px;
+    min-width: 0;
+}
+
+.adder__send {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border: 0;
+    border-radius: 50%;
+    background-color: var(--send-bg);
+    color: var(--send-icon);
+    transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+.adder__send svg {
+    width: 50px;
+    height: 50px;
+    stroke-width: 1.4;
+}
+
+.adder__send:hover {
+    transform: scale(1.08);
+}
+
+/* --- Заметки: сначала только круглая кнопка «+», потом «таблетка» 200×100 --- */
+.adder--note {
+    width: auto;
+    padding: 0;
+    background: none;
+    justify-content: center;
+}
+
+.adder--note.is-open {
+    width: 200px;
+    padding: 0 20px;
+    background-color: var(--pill-bg);
+}
+
+.adder__open--plus {
+    display: grid;
+    place-items: center;
+    width: 100px;
+    height: 100px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--plus-bg);
+    color: var(--plus-icon);
+}
+
+.adder__open--plus svg {
+    width: 72px;
+    height: 72px;
+    stroke-width: 1.3;
+}
+
+.adder__open--plus:hover {
+    filter: brightness(1.05);
+    transform: scale(1.04);
+}
+
+.adder--note .adder__input {
+    flex-basis: 100px;
+    width: 100px;
+    padding: 0 12px;
+    font-size: 20px;
+}
+
+.adder--note .adder__send {
+    width: 40px;
+    height: 40px;
+}
+
+.adder--note .adder__send svg {
+    width: 34px;
+    height: 34px;
+    stroke-width: 1.5;
+}
+
+
+/* --- Плавное превращение кнопки в поле ввода и обратно ---
+   Класс is-switching на форме ставит скрипт на время перехода (~0,45 с) */
+.adder.is-switching .adder__open:not([hidden]),
+.adder.is-switching .adder__fields:not([hidden]) {
+    animation: adder-in 0.3s ease both;
+}
+
+/* Кнопка отправки «выскакивает» чуть позже поля */
+.adder.is-switching .adder__send {
+    animation: send-pop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 0.06s both;
+}
+
+/* Круглый плюс у заметок вырастает в «таблетку» */
+.adder--note.is-open.is-switching {
+    animation: note-grow 0.35s cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+@keyframes adder-in {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes send-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-40deg);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes note-grow {
+    from {
+        width: 90px;
+        padding-inline: 0;
+        border-radius: 50px;
+        background-color: var(--pill-bg);
+    }
+}
+
+
+/* ===== 8. Финальная анимация ===== */
+/* Полноэкранный слой. Фон совпадает с фоном картинок, чтобы не было швов по краям */
+.finale {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background-color: var(--finale-bg);
+    opacity: 0;
+    transition: opacity 0.6s ease; /* плавно появляется и исчезает целиком */
+}
+
+.finale.is-visible {
+    opacity: 1;
+}
+
+.finale__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+}
+
+/* Пока финал на экране, картинка очень медленно «дышит» (чуть приближается) */
+.finale.is-visible .finale__img {
+    animation: finale-breathe 5s ease-in-out both;
+}
+
+@keyframes finale-breathe {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.04);
+    }
+}
+
+/* Показываем пару картинок только для текущей темы */
+:root[data-theme="light"] .finale__img--dark,
+:root[data-theme="dark"] .finale__img--light {
+    display: none;
+}
+
+/* Какой кадр виден, задаёт скрипт: data-frame="1" или "2" на самом слое */
+.finale[data-frame="1"] .finale__img[data-frame="1"],
+.finale[data-frame="2"] .finale__img[data-frame="2"] {
+    opacity: 1;
+}
+
+
+/* ===== 9. Окно «New round?» ===== */
+.round-dialog {
+    margin: auto;
+    padding: 40px 50px;
+    border: 0;
+    border-radius: var(--radius-panel);
+    background-color: var(--dialog-bg);
+    text-align: center;
+    box-shadow: 0 20px 60px rgb(0 0 0 / 0.18);
+}
+
+.round-dialog::backdrop {
+    background-color: var(--backdrop);
+    backdrop-filter: blur(3px);
+}
+
+.round-dialog[open] {
+    animation: dialog-pop 0.3s ease;
+}
+
+.round-dialog__title {
+    margin-bottom: 30px;
+    font-family: var(--font-heading);
+    font-size: 50px;
+    font-weight: 400;
+    letter-spacing: 0.015em;
+    color: var(--dialog-title);
+}
+
+.round-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.round-dialog__btn {
+    padding: 14px 32px;
+    border: 3px solid var(--dark-peach);
+    border-radius: var(--radius-field);
+    font-family: var(--font-heading);
+    font-size: 28px;
+    letter-spacing: 0.015em;
+    transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.round-dialog__btn:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+}
+
+.round-dialog__btn--yes {
+    background-color: var(--dark-peach);
+    color: var(--beige);
+}
+
+.round-dialog__btn--no {
+    background-color: transparent;
+    color: var(--dark-peach);
+}
+
+:root[data-theme="dark"] .round-dialog__btn {
+    border-color: var(--gray);
+}
+
+:root[data-theme="dark"] .round-dialog__btn--yes {
+    background-color: var(--gray);
+    color: var(--beige);
+}
+
+:root[data-theme="dark"] .round-dialog__btn--no {
+    color: var(--gray);
+}
+
+@keyframes dialog-pop {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+
+/* ===== 10. Адаптив ===== */
+/* Макет нарисован для экрана 1920px. Дальше он перестраивается по ступеням:
+   широкий монитор -> ноутбук -> планшет -> телефон */
+
+/* --- Очень широкие экраны: содержимое не растягивается дальше 1920px --- */
+@media (min-width: 1921px) {
+    .header {
+        padding-inline: calc((100% - 1820px) / 2);
+    }
+
+    .board {
+        max-width: 1920px;
+        margin-inline: auto;
+    }
+}
+
+/* --- Ноутбуки и планшеты: яйцо и задачи рядом, заметки отдельной полосой снизу.
+       Три колонки остаются только на широких экранах, где задачам хватает места --- */
+@media (max-width: 1500px) {
+    :root {
+        --panel-height: 600px;
+    }
+
+    .board {
+        grid-template-columns: 300px minmax(0, 1fr);
+    }
+
+    .notes {
+        grid-column: 1 / -1;
+        height: 400px;
+    }
+
+    .note-list {
+        padding: 0 40px;
+    }
+
+    .note__text {
+        font-size: 22px;
+    }
+}
+
+/* --- Ноутбуки и планшеты в ландшафте: шапка компактнее --- */
+@media (max-width: 1300px) {
+    .header {
+        height: 150px;
+        padding: 0 32px;
+    }
+
+    .logo {
+        gap: 20px;
+    }
+
+    .logo__img {
+        width: 110px;
+        height: 110px;
+    }
+
+    .logo__name {
+        font-size: 34px;
+    }
+
+    .slogan {
+        font-size: 42px;
+        line-height: 48px;
+    }
+
+    .theme-btn {
+        width: 64px;
+        height: 64px;
+    }
+
+    .theme-btn--light svg {
+        width: 53px;
+        height: auto;
+    }
+
+    .theme-btn--dark svg {
+        width: 23px;
+        height: auto;
+    }
+
+    .board {
+        row-gap: 24px;
+        padding: 30px var(--page-gap) 50px;
+    }
+
+    .task__text {
+        font-size: 28px;
+    }
+}
+
+/* --- Планшеты --- */
+@media (max-width: 1100px) {
+    .header {
+        height: 120px;
+        padding: 0 24px;
+    }
+
+    .logo__img {
+        width: 80px;
+        height: 80px;
+    }
+
+    .logo__name {
+        font-size: 28px;
+    }
+
+    .slogan {
+        font-size: 34px;
+        line-height: 40px;
+    }
+
+    .board {
+        padding: 24px var(--page-gap) 40px;
+    }
+
+    .task-list {
+        padding: 0 28px;
+    }
+
+    .task {
+        gap: 30px;
+    }
+}
+
+/* --- Телефоны и узкие планшеты: всё в одну колонку --- */
+@media (max-width: 700px) {
+    :root {
+        --page-gap: 16px;
+        --radius-panel: 20px;
+    }
+
+    /* Шапка в одну строку: логотип и переключатель темы */
+    .header {
+        height: auto;
+        padding: 12px 16px;
+    }
+
+    .logo {
+        gap: 12px;
+    }
+
+    .logo__img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .logo__name {
+        font-size: 26px;
+    }
+
+    .theme-switch {
+        gap: 12px;
+    }
+
+    .theme-btn {
+        width: 48px;
+        height: 48px;
+    }
+
+    .theme-btn--light svg {
+        width: 40px;
+    }
+
+    .theme-btn--dark svg {
+        width: 18px;
+    }
+
+    /* Блоки идут одной колонкой, каждый на всю ширину экрана */
+    .board {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 0 var(--page-gap) 40px;
+    }
+
+    /* Закреплённая полоса: слоган слева, яйцо справа. Остаётся наверху при прокрутке,
+       поэтому все анимации яйца видны, даже когда выполняешь задачи внизу списка */
+    .intro {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        margin-inline: calc(var(--page-gap) * -1);
+        padding: 10px var(--page-gap);
+        background-color: var(--page-bg);
+        box-shadow: 0 8px 10px -10px rgb(0 0 0 / 0.35);
+        transition: background-color 0.3s ease;
+    }
+
+    .slogan {
+        flex: 1;
+        min-width: 0;
+        font-size: 26px;
+        line-height: 1.15;
+        text-align: left;
+    }
+
+    /* Яйцо в небольшой карточке справа (показана середина картинки, без пустых полей) */
+    .egg-card {
+        flex: none;
+        width: 96px;
+        height: 112px;
+        --hop: 10px; /* высота прыжка при вылуплении: в полосе места мало */
+    }
+
+    .panel {
+        padding: 16px 0 24px;
+    }
+
+    .tasks {
+        height: 540px;
+    }
+
+    .notes {
+        grid-column: auto;
+        height: 400px;
+    }
+
+    .panel__title {
+        font-size: 38px;
+        line-height: 46px;
+    }
+
+    /* Задачи */
+    .task-list {
+        margin-top: 8px;
+        padding: 0 16px;
+    }
+
+    .task {
+        gap: 16px;
+        min-height: 56px;
+        padding: 10px 0;
+    }
+
+    .task__dot {
+        width: 22px;
+        height: 22px;
+        margin-top: 4px;
+    }
+
+    .task__text {
+        font-size: 24px;
+    }
+
+    .task__delete svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .hint {
+        margin: 0 16px 12px;
+        font-size: 18px;
+    }
+
+    /* Заметки */
+    .note-list {
+        padding: 0 16px;
+    }
+
+    .note__text {
+        font-size: 20px;
+    }
+
+    /* Поля добавления: занимают всю ширину блока, поле ввода растягивается */
+    .adder {
+        width: calc(100% - 32px);
+        max-width: 420px;
+        height: 84px;
+        padding: 0 14px 0 12px;
+    }
+
+    .adder__open:not(.adder__open--plus) {
+        width: 100%;
+        height: 52px;
+        font-size: 24px;
+    }
+
+    .adder__input {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        height: 52px;
+        margin-right: 10px;
+        font-size: 22px;
+    }
+
+    .adder__send {
+        width: 52px;
+        height: 52px;
+    }
+
+    .adder__send svg {
+        width: 42px;
+        height: 42px;
+    }
+
+    .adder--note.is-open {
+        width: calc(100% - 32px);
+        max-width: 320px;
+        padding: 0 14px 0 12px;
+    }
+
+    .adder--note .adder__input {
+        width: auto;
+        padding: 0 14px;
+        font-size: 20px;
+    }
+
+    .adder--note .adder__send {
+        width: 48px;
+        height: 48px;
+    }
+
+    .adder--note .adder__send svg {
+        width: 40px;
+        height: 40px;
+    }
+
+    .adder__open--plus {
+        width: 80px;
+        height: 80px;
+    }
+
+    .adder__open--plus svg {
+        width: 58px;
+        height: 58px;
+    }
+
+    /* Окно «New round?» */
+    .round-dialog {
+        max-width: calc(100vw - 32px);
+        padding: 28px 20px;
+    }
+
+    .round-dialog__title {
+        margin-bottom: 20px;
+        font-size: 38px;
+    }
+
+    .round-dialog__actions {
+        gap: 12px;
+    }
+
+    .round-dialog__btn {
+        padding: 12px 22px;
+        font-size: 22px;
+    }
+}
+
+/* --- Совсем узкие телефоны --- */
+@media (max-width: 380px) {
+    .logo__name {
+        font-size: 22px;
+    }
+
+    .slogan {
+        font-size: 22px;
+    }
+
+    .task__text {
+        font-size: 22px;
+    }
+
+    .task {
+        gap: 12px;
+    }
+
+    .adder__open:not(.adder__open--plus),
+    .adder__input {
+        font-size: 20px;
+    }
+}
+
+/* --- Финал на вертикальном экране: картинка шире экрана, чтобы текст на ней читался.
+       Края картинки того же цвета, что и фон слоя, поэтому швов не видно --- */
+@media (max-aspect-ratio: 1/1) {
+    .finale__img {
+        inset: auto;
+        top: 50%;
+        left: 50%;
+        translate: -50% -50%;
+        width: min(140vw, 177vh);
+        height: auto;
+        max-width: none;
+        max-height: none;
+    }
+}
+
+
+/* Плавная смена темы: класс на <html> ставит скрипт на время переключения */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+    transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
+        stroke 0.35s ease, fill 0.35s ease !important;
+}
+
+
+/* ===== 11. Уменьшение анимаций ===== */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
